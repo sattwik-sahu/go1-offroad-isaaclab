@@ -11,6 +11,11 @@ deployment through NVIDIA Isaac ROS Deploy.
 > **New here?** Read the [beginner guide](https://github.com/sattwik-sahu/go1-offroad-isaaclab/wiki/Beginner-Guide) on
 > the wiki, then follow [Training Go1 Offroad](https://github.com/sattwik-sahu/go1-offroad-isaaclab/wiki/Training-Go1-Offroad).
 
+<video src="docs/media/hero_2950.mp4" controls autoplay muted loop playsinline width="100%"></video>
+
+*Policy at iteration 2950 walking on unseen off-road terrain (seed 1042). Green arrow: commanded velocity. Blue arrow:
+actual velocity. Ground colours show the varying surface properties. [Direct video link](docs/media/hero_2950.mp4).*
+
 ## Highlights
 
 - **One continuous off-road landscape** built from layered 2D noise (8 m hills, 4 m dips, 2 m undulations and 0.5 m
@@ -98,6 +103,8 @@ hardest difficulty row** and **0.107 m/s velocity tracking error**. With a paylo
 - `payload_3800` — recommended with a computing payload and motor delay
 
 See [docs/results.md](docs/results.md) for full tables and evaluation details.
+
+[Comparison video: iteration 1250 before the harder terrain vs iteration 2950 after](docs/media/comparison_1250_vs_2950.mp4).
 
 ## Documentation
 
