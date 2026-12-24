@@ -1,0 +1,18 @@
+# @package _global_
+# Velocities the robot is asked to follow.
+env:
+  commands:
+    base_velocity:
+      rel_standing_envs: 0.1            # share of robots told to stand still
+      backward_share: 0.25              # 25% of commands go backwards, 75% forwards
+      # Changes over time, modelled on what an autonomous navigation stack sends:
+      resampling_time_range: [0.5, 5.0] # a new target velocity after this many seconds
+      sudden_share: 0.25                # share of targets that apply at once; the others are approached gradually
+      ramp_time: 1.0                    # longest gradual change [s]
+      wobble_std: [0.08, 0.04, 0.2]     # constant small corrections: forward, sideways [m/s], turning [rad/s]
+      wobble_time: 0.5                  # how quickly those corrections change [s]
+      max_message_steps: 5              # a message every 1 to 5 policy steps = 10 to 50 per second
+      ranges:
+        lin_vel_x: [-1.0, 1.0]          # forward [m/s]
+        lin_vel_y: [-0.5, 0.5]          # sideways [m/s]
+        ang_vel_z: [-1.0, 1.0]          # turning [rad/s]

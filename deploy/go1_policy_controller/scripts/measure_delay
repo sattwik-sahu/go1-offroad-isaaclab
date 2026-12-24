@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026, The go1_offroad authors.
+# SPDX-License-Identifier: BSD-3-Clause
+"""Measure how long a command takes to show up in the measured torque. ROBOT HANGING, standing pose.
+
+    ros2 run go1_bringup stand up
+    ros2 run go1_policy_controller measure_delay
+
+It holds the standing pose with the policy's soft gains and moves one calf target by 0.1 rad, back and forth. The time
+until the torque of that joint reacts covers: ROS topic, control loop, Ethernet, motor, and the way back. The topic
+part does not exist for the policy, so the true delay is a little shorter. The policy was trained for 0 to 20 ms.
+"""
+
+import sys
+import time
+
+import rclpy
+from controller_manager_msgs.srv import SwitchController
+from sensor_msgs.msg import JointState
+from std_msgs.msg import Float64MultiArray
+
+JOINTS = [f"{leg}_{part}_joint" for leg in ("FR", "FL", "RR", "RL") for part in ("hip", "thigh", "calf")]
+JOINT, STEP, REPEATS = 2, 0.1, 40
+CONTROLLERS = ["position_controller", "kp_controller", "kd_controller"]
+
+
+def main():
+    mock = "--mock" in sys.argv  # the mock has no torque, so look at the position
+    rclpy.init()
+    node = rclpy.create_node("measure_delay", namespace="go1")
+    samples = []
+
+    def on_state(msg):
+        i = msg.name.index(JOINTS[JOINT])
+        samples.append((time.perf_counter(), (msg.position if mock else msg.effort)[i]))
+
+    node.create_subscription(JointState, "joint_states", on_state, 50)
+    pubs = {c: node.create_publisher(Float64MultiArray, f"{c}/commands", 10) for c in CONTROLLERS}
+    client = node.create_client(SwitchController, "controller_manager/switch_controller")
+
+    def spin(seconds):
+        end = time.perf_counter() + seconds
+        while time.perf_counter() < end:
+            rclpy.spin_once(node, timeout_sec=0.001)
+
+    def switch(activate, deactivate):
+        request = SwitchController.Request(
+            activate_controllers=activate, deactivate_controllers=deactivate, strictness=SwitchController.Request.STRICT
+        )
+        future = client.call_async(request)
+        rclpy.spin_until_future_complete(node, future, timeout_sec=5.0)
+        return future.result() is not None and future.result().ok
+
+    def send(offset):
+        pose = [0.0, 0.9, -1.8] * 4
+        pose[JOINT] += offset
+        pubs["position_controller"].publish(Float64MultiArray(data=pose))
+
+    if not client.wait_for_service(timeout_sec=10.0) or not switch(CONTROLLERS, ["stand_controller"]):
+        sys.exit("Could not take over from stand_controller. Stand up first.")
+    results = []
+    try:
+        pubs["kp_controller"].publish(Float64MultiArray(data=[25.0] * 12))
+        pubs["kd_controller"].publish(Float64MultiArray(data=[0.5] * 12))
+        send(0.0)
+        spin(2.0)
+        for k in range(REPEATS):
+            offset = STEP if k % 2 == 0 else 0.0
+            samples.clear()
+            spin(0.3)
+            before = [v for _, v in samples]
+            if len(before) < 50:
+                sys.exit("Too few joint_states messages.")
+            mean = sum(before) / len(before)
+            # 25 Nm/rad x 0.1 rad = 2.5 Nm expected. React at a third of it, or above the noise.
+            limit = max(STEP / 3 if mock else 25.0 * STEP / 3, 1.5 * max(abs(v - mean) for v in before))
+            samples.clear()
+            start = time.perf_counter()
+            send(offset)
+            spin(0.2)
+            hit = next((t for t, v in samples if abs(v - mean) > limit), None)
+            if hit is not None:
+                results.append((hit - start) * 1000)
+    finally:
+        switch([], CONTROLLERS)
+        print("Released to damping.")
+    if len(results) < REPEATS // 2:
+        sys.exit(f"Only {len(results)} of {REPEATS} steps were visible. No reliable result.")
+    results.sort()
+    print(
+        f"delay over {len(results)} steps [ms]: median {results[len(results) // 2]:.1f}, "
+        f"fastest {results[0]:.1f}, 90% below {results[int(0.9 * len(results))]:.1f}"
+    )
+
+
+if __name__ == "__main__":
+    main()

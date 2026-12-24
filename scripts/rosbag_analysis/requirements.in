@@ -1,0 +1,6 @@
+rosbags
+numpy<2.6.0rc0
+scipy
+pandas
+matplotlib
+pyyaml

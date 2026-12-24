@@ -1,0 +1,9 @@
+# Go1 version of NVIDIA's unitree_g1_bringup/config/controller_groups.yaml
+go1_velocity:
+  source_to_topic:
+    command/body/velocity: /cmd_vel
+  command_prefix: safety_controller
+  command_suffix: _raw
+  controllers:
+    - safety_controller
+    - inference_controller

@@ -1,0 +1,22 @@
+# @package _global_
+# Shape of the ground. Effects are explained in docs/terrain_and_ground.md.
+env:
+  scene:
+    terrain:
+      max_init_terrain_level: 3         # robots start on rows 0..3 and earn harder ones
+      terrain_generator:
+        seed: 42                        # same seed = same landscape
+        size: [8.0, 8.0]                # one patch [m]
+        num_rows: 10                    # difficulty levels
+        num_cols: 16                    # different patches per level
+        slope_deg: [2.0, 30.0]          # 95% of the ground is flatter than this, first and last level
+        undulation_wavelengths: [8.0, 4.0, 2.0]   # sizes of hills and dips [m]
+        undulation_weights: [1.0, 0.4, 0.15]      # how much each size contributes
+        roughness_wavelength: 0.5       # size of small bumps [m]
+        roughness_std: [0.0, 0.025]     # height of small bumps, first and last level [m]
+        # Ditches: steep-walled trenches, deeper on harder rows. 15 cm is about half the standing height of the Go1.
+        ditches_per_patch: 0.0          # average per 8 x 8 m patch; 0 = none (2.0 tried on 2026-12-21)
+        ditch_depth: [0.03, 0.15]       # first and last row [m]
+        ditch_width: [0.3, 0.8]         # [m]
+        ditch_length: [2.0, 6.0]        # [m]
+        ditch_wall: 0.1                 # horizontal run of the walls [m]; one grid cell = near vertical

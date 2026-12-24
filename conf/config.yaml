@@ -1,0 +1,37 @@
+# Entry point of the configuration. Each line under `defaults` loads conf/<group>/<name>.yaml.
+#
+#   python scripts/train.py ground=uniform agent.algorithm.learning_rate=5e-4   <- see docs/training_and_config.md
+#
+# Everything below `env:` and `agent:` is handed to Isaac Lab's own configuration classes, so any field that exists
+# there can be set here. A name that does not exist is an error, not silently ignored.
+defaults:
+  - action: position        # position | acceleration (C1 targets)
+  - terrain: offroad
+  - ground: mixed
+  - randomization: default
+  - commands: default
+  - rewards: unitree_go2
+  - ppo: default
+  - logging: wandb
+  - video: default
+  - _self_
+  - experiment: full      # loaded last, so it wins over the groups above
+
+seed: 42
+
+# Continue an earlier run: `latest`, a folder name in logs/rsl_rl/go1_offroad, or a path to a model_*.pt file.
+resume: null
+# Give the resumed checkpoint this iteration number. Needed to continue from an older checkpoint in the same W&B run,
+# because W&B ignores steps it has already seen. `null` keeps the number.
+start_iteration: null
+# Stop after the first iteration that ends after this time, saving that iteration. Give the time zone, as the
+# container runs on UTC: "2026-12-22T08:00+05:30". Without one, UTC is assumed. max_iterations still applies.
+deadline: null
+# Print how long each part of an environment step takes (slows training a little). learning/profiling.py
+profile: false
+# W&B run to log to: `auto` continues the run the checkpoint came from, `new` starts one, or give a run id.
+wandb_run: auto
+
+hydra:
+  run: {dir: .}
+  output_subdir: null

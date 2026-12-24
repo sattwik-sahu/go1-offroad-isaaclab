@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Used only with RMW_IMPLEMENTATION=rmw_cyclonedds_cpp.
+     Cyclone picks ONE network interface by itself. On a computer with Wi-Fi and the robot's Ethernet that may be the
+     wrong one. To choose, replace autodetermine="true" by for example name="wlan0" (the one your laptop is on).
+     For programs on the same computer only, name="lo" is enough. -->
+<CycloneDDS xmlns="https://cdds.io/config">
+  <Domain Id="any">
+    <General>
+      <Interfaces>
+        <NetworkInterface autodetermine="true" priority="default" multicast="default"/>
+      </Interfaces>
+    </General>
+    <Discovery>
+      <ParticipantIndex>auto</ParticipantIndex>
+      <MaxAutoParticipantIndex>60</MaxAutoParticipantIndex>
+      <Peers><Peer Address="localhost"/></Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>

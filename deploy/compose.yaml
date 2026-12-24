@@ -1,0 +1,81 @@
+# Driver + policy, on the robot or on simulated hardware. Settings: deploy/.env (copy .env.example).
+#
+#   docker compose build policy          build both images for this computer's processor (PC or Jetson)
+#   docker compose --profile mock up     no robot, no network
+#   docker compose --profile robot up    the real robot. Read docs/deploy_laptop.md first
+#
+# Another policy for one start:          GO1_POLICY=<folder in policies/> docker compose --profile mock up
+# Another ROS middleware:                RMW_IMPLEMENTATION in .env. For Zenoh add --profile zenoh
+# The container is always called `go1`:  docker exec -it go1 /policy_entrypoint.sh <command>
+
+x-ros: &ros
+  # Every program that talks to the robot over ROS topics needs the same values.
+  ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-0}"
+  RMW_IMPLEMENTATION: "${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"   # or rmw_cyclonedds_cpp, rmw_zenoh_cpp
+  FASTDDS_BUILTIN_TRANSPORTS: "${FASTDDS_BUILTIN_TRANSPORTS:-UDPv4}"
+  CYCLONEDDS_URI: "${CYCLONEDDS_URI:-file:///rmw/cyclonedds.xml}"
+
+x-common: &common
+  image: ${GO1_POLICY_IMAGE:-go1_control:policy}
+  pull_policy: never              # only start what was built. `up` never builds or downloads
+  container_name: go1
+  environment:
+    <<: *ros
+    GO1_POLICY: "${GO1_POLICY:?set GO1_POLICY in deploy/.env, see deploy/policies}"
+  volumes:
+    - ./policies:/policies:ro
+    - ./rmw:/rmw:ro
+    - ${GO1_ROS_DIR:?set GO1_ROS_DIR in deploy/.env}/config:/cfg:ro
+    - ${GO1_ROS_DIR}/src/go1_tools/scripts/keyboard_teleop:/usr/local/bin/keyboard_teleop:ro
+  cap_add: [SYS_NICE]             # real-time priority for the 500 Hz loop
+  ulimits: {rtprio: 99, memlock: -1}
+  stop_signal: SIGINT             # the driver leaves the joints in damping
+  stop_grace_period: 10s
+  restart: "no"                   # never let the robot start by itself
+
+services:
+  robot:
+    <<: *common
+    profiles: [robot]
+    network_mode: host
+    ipc: host
+    command: ros2 launch go1_policy_controller robot.launch.py
+
+  mock:
+    <<: *common
+    profiles: [mock]
+    network_mode: none            # cannot reach a real robot
+    command: >
+      bash -c '[ "$$RMW_IMPLEMENTATION" != rmw_zenoh_cpp ] || ros2 run rmw_zenoh_cpp rmw_zenohd &
+      exec ros2 launch go1_policy_controller robot.launch.py use_mock_hardware:=true'
+
+  # Zenoh needs one router per computer. Leave this out if your navigation stack already runs one.
+  zenoh_router:
+    image: ${GO1_POLICY_IMAGE:-go1_control:policy}
+    pull_policy: never
+    profiles: [zenoh]
+    network_mode: host
+    environment:
+      <<: *ros
+      RMW_IMPLEMENTATION: rmw_zenoh_cpp
+      # Other computers' routers, for example ["tcp/192.168.1.20:7447"]
+      ZENOH_CONFIG_OVERRIDE: "connect/endpoints=${ZENOH_ROUTER_PEERS:-[]}"
+    command: ros2 run rmw_zenoh_cpp rmw_zenohd
+    restart: unless-stopped
+
+  # The next two are only built, never started. First the image of unitree_go1_ros, then the policy on top of it.
+  policy:
+    image: ${GO1_POLICY_IMAGE:-go1_control:policy}
+    profiles: [build-only]
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      additional_contexts:
+        go1_control:deploy: service:driver
+  driver:
+    image: go1_control:deploy-test   # its own name: never replaces the image of unitree_go1_ros
+    profiles: [build-only]
+    build:
+      context: ${GO1_ROS_DIR}
+      dockerfile: docker/Dockerfile
+      target: deploy

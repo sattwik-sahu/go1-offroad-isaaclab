@@ -1,0 +1,11 @@
+# @package _global_
+# Go1 with a 7-joint tail, position targets, left-right symmetry, until stopped. docs/tail.md
+defaults:
+  - override /action: position_tail
+env: {scene: {num_envs: 32768}}      # 40960 with symmetry runs out of memory on 20 GB
+agent:
+  max_iterations: 100000                # runs until stopped
+  save_interval: 50
+  run_name: tail
+  algorithm: {num_mini_batches: 16}     # 98k samples incl. mirrored per mini-batch; 8 needs more memory
+video: {every: 150}

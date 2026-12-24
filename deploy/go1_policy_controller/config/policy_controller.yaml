@@ -1,0 +1,24 @@
+# Robot-wide defaults of the policy controller. A policy can override most of them in its own deploy.yaml.
+# "/**/" matches any namespace (the driver's default is "go1").
+/**/policy_controller:
+  ros__parameters:
+    type: go1_policy_controller/PolicyController
+    bundle: ""                      # set by policy.launch.py from its argument `policy`
+    imu_sensor: imu_sensor
+    command_topic: cmd_vel          # geometry_msgs/Twist, inside the namespace: /go1/cmd_vel
+
+    # --- Start: only from standing ("ros2 run go1_bringup stand up") ---
+    start_pose: [0.0, 0.9, -1.8]    # hip, thigh, calf [rad], the pose stand_controller holds
+    start_tolerance: 0.3            # refuse to start if any joint is further away [rad]
+    blend_time: 1.0                 # fade from holding that pose to the policy [s]
+    start_kp: 80.0                  # gains at the start of the fade: the driver's defaults
+    start_kd: 3.0
+
+    # --- Limits while walking ---
+    max_command: [1.0, 0.5, 1.0]    # vx, vy [m/s], yaw [rad/s]. The policy never saw more than this in training
+    command_timeout: 0.25           # older commands count as zero: the robot stops walking [s]
+
+    # --- Faults: go to damping and stay there ---
+    damping_kd: 1.0
+    max_tilt: 0.9                   # [rad]
+    max_late_steps: 5               # the network was still computing this many times in a row when the next step was due

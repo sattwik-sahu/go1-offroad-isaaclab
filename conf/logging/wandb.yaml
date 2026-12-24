@@ -1,0 +1,2 @@
+# @package _global_
+agent: {logger: wandb, wandb_project: go1_offroad, run_name: ""}

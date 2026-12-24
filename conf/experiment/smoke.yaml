@@ -1,0 +1,5 @@
+# @package _global_
+# A few minutes: checks that everything runs, logs, films and saves. Learns nothing useful.
+env: {scene: {num_envs: 512}}
+agent: {max_iterations: 30, save_interval: 10, run_name: smoke}
+video: {clips: 2, length_s: 4.0}

@@ -1,0 +1,12 @@
+# @package _global_
+# Firm, grippy ground everywhere. Useful as a baseline: how much do the regions change?
+env:
+  scene:
+    terrain:
+      terrain_generator:
+        ground:
+          friction: [0.8, 0.8]
+          rolling: [0.0001, 0.0001]
+          sink_depth: [0.001, 0.001]
+          damping_ratio: [1.0, 1.0]
+          roughness: [0.5, 0.5]

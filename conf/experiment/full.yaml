@@ -1,0 +1,8 @@
+# @package _global_
+# The real training run, sized for one 20 GB GPU. Sizing table: docs/training_and_config.md.
+env: {scene: {num_envs: 40960}}
+agent:
+  max_iterations: 4100
+  save_interval: 50
+  run_name: full
+  algorithm: {num_mini_batches: 8}      # 123k samples per mini-batch

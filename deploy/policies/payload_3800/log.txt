@@ -1,0 +1,224 @@
+[INFO]: Node context initialized: Go1Offroad-Locomotion-GO1
+[DEBUG]: while tracing for Go1Offroad-Locomotion-GO1 detected method_descriptor or builtin_function_or_method view but failed to find equivalent torch function. downstream _rewrite_method_descriptors should handle this by converting to call_method
+[DEBUG]: while tracing for Go1Offroad-Locomotion-GO1 detected method_descriptor or builtin_function_or_method view but failed to find equivalent torch function. downstream _rewrite_method_descriptors should handle this by converting to call_method
+[DEBUG]: while tracing for Go1Offroad-Locomotion-GO1 detected method_descriptor or builtin_function_or_method view but failed to find equivalent torch function. downstream _rewrite_method_descriptors should handle this by converting to call_method
+[DEBUG]: while tracing for Go1Offroad-Locomotion-GO1 detected method_descriptor or builtin_function_or_method view but failed to find equivalent torch function. downstream _rewrite_method_descriptors should handle this by converting to call_method
+[DEBUG]: while tracing for Go1Offroad-Locomotion-GO1 detected method_descriptor or builtin_function_or_method view but failed to find equivalent torch function. downstream _rewrite_method_descriptors should handle this by converting to call_method
+[DEBUG]: while tracing for Go1Offroad-Locomotion-GO1 detected method_descriptor or builtin_function_or_method view but failed to find equivalent torch function. downstream _rewrite_method_descriptors should handle this by converting to call_method
+[DEBUG]: while tracing for Go1Offroad-Locomotion-GO1 detected method_descriptor or builtin_function_or_method linear but failed to find equivalent torch function. downstream _rewrite_method_descriptors should handle this by converting to call_method
+[DEBUG]: while tracing for Go1Offroad-Locomotion-GO1 detected method_descriptor or builtin_function_or_method linear but failed to find equivalent torch function. downstream _rewrite_method_descriptors should handle this by converting to call_method
+[DEBUG]: while tracing for Go1Offroad-Locomotion-GO1 detected method_descriptor or builtin_function_or_method linear but failed to find equivalent torch function. downstream _rewrite_method_descriptors should handle this by converting to call_method
+[DEBUG]: while tracing for Go1Offroad-Locomotion-GO1 detected method_descriptor or builtin_function_or_method linear but failed to find equivalent torch function. downstream _rewrite_method_descriptors should handle this by converting to call_method
+[INFO]: Adding 13 state outputs: ['h_policy_base_ang_vel', 'h_policy_base_ang_vel_num_pushes', 'h_policy_gravity', 'h_policy_gravity_num_pushes', 'h_policy_velocity_command', 'h_policy_velocity_command_num_pushes', 'h_policy_joint_pos', 'h_policy_joint_pos_num_pushes', 'h_policy_joint_vel', 'h_policy_joint_vel_num_pushes', 'last_action', 'h_policy_last_action', 'h_policy_last_action_num_pushes']
+[DEBUG]: Rewrote 6 tensor-method call_function node(s) to call_method: ['view', 'view', 'view', 'view', 'view', 'view']
+[DEBUG]: Compiled graph module for Go1Offroad-Locomotion-GO1:
+graph():
+    %robot_root_ang_vel_b : [num_users=1] = placeholder[target=robot_root_ang_vel_b]
+    %_tensor_constant0 : [num_users=1] = get_attr[target=_tensor_constant0]
+    %mul : [num_users=1] = call_function[target=torch.mul](args = (%robot_root_ang_vel_b, %_tensor_constant0), kwargs = {})
+    %h_policy_base_ang_vel : [num_users=1] = placeholder[target=h_policy_base_ang_vel]
+    %h_policy_base_ang_vel_num_pushes : [num_users=2] = placeholder[target=h_policy_base_ang_vel_num_pushes]
+    %unsqueeze : [num_users=2] = call_function[target=torch.unsqueeze](args = (%mul, 1), kwargs = {})
+    %narrow : [num_users=1] = call_function[target=torch.narrow](args = (%h_policy_base_ang_vel, 1, 1, 9), kwargs = {})
+    %cat : [num_users=1] = call_function[target=torch.cat](args = ((%narrow, %unsqueeze),), kwargs = {dim: 1})
+    %eq : [num_users=1] = call_function[target=torch.eq](args = (%h_policy_base_ang_vel_num_pushes, 0), kwargs = {})
+    %view : [num_users=1] = call_method[target=view](args = (%eq, [1, 1, 1]), kwargs = {})
+    %where : [num_users=2] = call_function[target=torch.where](args = (%view, %unsqueeze, %cat), kwargs = {})
+    %add : [num_users=1] = call_function[target=torch.add](args = (%h_policy_base_ang_vel_num_pushes, 1), kwargs = {})
+    %reshape : [num_users=1] = call_function[target=torch.reshape](args = (%where, (1, -1)), kwargs = {})
+    %clone : [num_users=1] = call_function[target=torch.clone](args = (%reshape,), kwargs = {})
+    %robot_root_quat_w : [num_users=2] = placeholder[target=robot_root_quat_w]
+    %getitem : [num_users=2] = call_function[target=operator.getitem](args = (%robot_root_quat_w, (Ellipsis, slice(None, 3, None))), kwargs = {})
+    %getitem_1 : [num_users=1] = call_function[target=operator.getitem](args = (%robot_root_quat_w, (Ellipsis, slice(3, 4, None))), kwargs = {})
+    %_tensor_constant1 : [num_users=1] = get_attr[target=_tensor_constant1]
+    %cross : [num_users=1] = call_function[target=torch.cross](args = (%getitem, %_tensor_constant1), kwargs = {dim: -1})
+    %mul_1 : [num_users=2] = call_function[target=torch.mul](args = (%cross, 2.0), kwargs = {})
+    %mul_2 : [num_users=1] = call_function[target=torch.mul](args = (%getitem_1, %mul_1), kwargs = {})
+    %_tensor_constant1_1 : [num_users=1] = get_attr[target=_tensor_constant1]
+    %sub : [num_users=1] = call_function[target=torch.sub](args = (%_tensor_constant1_1, %mul_2), kwargs = {})
+    %cross_1 : [num_users=1] = call_function[target=torch.cross](args = (%getitem, %mul_1), kwargs = {dim: -1})
+    %add_1 : [num_users=1] = call_function[target=torch.add](args = (%sub, %cross_1), kwargs = {})
+    %h_policy_gravity : [num_users=1] = placeholder[target=h_policy_gravity]
+    %h_policy_gravity_num_pushes : [num_users=2] = placeholder[target=h_policy_gravity_num_pushes]
+    %unsqueeze_1 : [num_users=2] = call_function[target=torch.unsqueeze](args = (%add_1, 1), kwargs = {})
+    %narrow_1 : [num_users=1] = call_function[target=torch.narrow](args = (%h_policy_gravity, 1, 1, 9), kwargs = {})
+    %cat_1 : [num_users=1] = call_function[target=torch.cat](args = ((%narrow_1, %unsqueeze_1),), kwargs = {dim: 1})
+    %eq_1 : [num_users=1] = call_function[target=torch.eq](args = (%h_policy_gravity_num_pushes, 0), kwargs = {})
+    %view_1 : [num_users=1] = call_method[target=view](args = (%eq_1, [1, 1, 1]), kwargs = {})
+    %where_1 : [num_users=2] = call_function[target=torch.where](args = (%view_1, %unsqueeze_1, %cat_1), kwargs = {})
+    %add_2 : [num_users=1] = call_function[target=torch.add](args = (%h_policy_gravity_num_pushes, 1), kwargs = {})
+    %reshape_1 : [num_users=1] = call_function[target=torch.reshape](args = (%where_1, (1, -1)), kwargs = {})
+    %clone_1 : [num_users=1] = call_function[target=torch.clone](args = (%reshape_1,), kwargs = {})
+    %base_velocity : [num_users=1] = placeholder[target=base_velocity]
+    %h_policy_velocity_command : [num_users=1] = placeholder[target=h_policy_velocity_command]
+    %h_policy_velocity_command_num_pushes : [num_users=2] = placeholder[target=h_policy_velocity_command_num_pushes]
+    %unsqueeze_2 : [num_users=2] = call_function[target=torch.unsqueeze](args = (%base_velocity, 1), kwargs = {})
+    %narrow_2 : [num_users=1] = call_function[target=torch.narrow](args = (%h_policy_velocity_command, 1, 1, 9), kwargs = {})
+    %cat_2 : [num_users=1] = call_function[target=torch.cat](args = ((%narrow_2, %unsqueeze_2),), kwargs = {dim: 1})
+    %eq_2 : [num_users=1] = call_function[target=torch.eq](args = (%h_policy_velocity_command_num_pushes, 0), kwargs = {})
+    %view_2 : [num_users=1] = call_method[target=view](args = (%eq_2, [1, 1, 1]), kwargs = {})
+    %where_2 : [num_users=2] = call_function[target=torch.where](args = (%view_2, %unsqueeze_2, %cat_2), kwargs = {})
+    %add_3 : [num_users=1] = call_function[target=torch.add](args = (%h_policy_velocity_command_num_pushes, 1), kwargs = {})
+    %reshape_2 : [num_users=1] = call_function[target=torch.reshape](args = (%where_2, (1, -1)), kwargs = {})
+    %clone_2 : [num_users=1] = call_function[target=torch.clone](args = (%reshape_2,), kwargs = {})
+    %robot_joint_pos : [num_users=1] = placeholder[target=robot_joint_pos]
+    %_tensor_constant2 : [num_users=1] = get_attr[target=_tensor_constant2]
+    %getitem_2 : [num_users=1] = call_function[target=operator.getitem](args = (%robot_joint_pos, (slice(None, None, None), %_tensor_constant2)), kwargs = {})
+    %_tensor_constant3 : [num_users=1] = get_attr[target=_tensor_constant3]
+    %sub_1 : [num_users=1] = call_function[target=torch.sub](args = (%getitem_2, %_tensor_constant3), kwargs = {})
+    %h_policy_joint_pos : [num_users=1] = placeholder[target=h_policy_joint_pos]
+    %h_policy_joint_pos_num_pushes : [num_users=2] = placeholder[target=h_policy_joint_pos_num_pushes]
+    %unsqueeze_3 : [num_users=2] = call_function[target=torch.unsqueeze](args = (%sub_1, 1), kwargs = {})
+    %narrow_3 : [num_users=1] = call_function[target=torch.narrow](args = (%h_policy_joint_pos, 1, 1, 9), kwargs = {})
+    %cat_3 : [num_users=1] = call_function[target=torch.cat](args = ((%narrow_3, %unsqueeze_3),), kwargs = {dim: 1})
+    %eq_3 : [num_users=1] = call_function[target=torch.eq](args = (%h_policy_joint_pos_num_pushes, 0), kwargs = {})
+    %view_3 : [num_users=1] = call_method[target=view](args = (%eq_3, [1, 1, 1]), kwargs = {})
+    %where_3 : [num_users=2] = call_function[target=torch.where](args = (%view_3, %unsqueeze_3, %cat_3), kwargs = {})
+    %add_4 : [num_users=1] = call_function[target=torch.add](args = (%h_policy_joint_pos_num_pushes, 1), kwargs = {})
+    %reshape_3 : [num_users=1] = call_function[target=torch.reshape](args = (%where_3, (1, -1)), kwargs = {})
+    %clone_3 : [num_users=1] = call_function[target=torch.clone](args = (%reshape_3,), kwargs = {})
+    %robot_joint_vel : [num_users=1] = placeholder[target=robot_joint_vel]
+    %_tensor_constant4 : [num_users=1] = get_attr[target=_tensor_constant4]
+    %getitem_3 : [num_users=1] = call_function[target=operator.getitem](args = (%robot_joint_vel, (slice(None, None, None), %_tensor_constant4)), kwargs = {})
+    %_tensor_constant5 : [num_users=1] = get_attr[target=_tensor_constant5]
+    %sub_2 : [num_users=1] = call_function[target=torch.sub](args = (%getitem_3, %_tensor_constant5), kwargs = {})
+    %_tensor_constant6 : [num_users=1] = get_attr[target=_tensor_constant6]
+    %mul_3 : [num_users=1] = call_function[target=torch.mul](args = (%sub_2, %_tensor_constant6), kwargs = {})
+    %h_policy_joint_vel : [num_users=1] = placeholder[target=h_policy_joint_vel]
+    %h_policy_joint_vel_num_pushes : [num_users=2] = placeholder[target=h_policy_joint_vel_num_pushes]
+    %unsqueeze_4 : [num_users=2] = call_function[target=torch.unsqueeze](args = (%mul_3, 1), kwargs = {})
+    %narrow_4 : [num_users=1] = call_function[target=torch.narrow](args = (%h_policy_joint_vel, 1, 1, 9), kwargs = {})
+    %cat_4 : [num_users=1] = call_function[target=torch.cat](args = ((%narrow_4, %unsqueeze_4),), kwargs = {dim: 1})
+    %eq_4 : [num_users=1] = call_function[target=torch.eq](args = (%h_policy_joint_vel_num_pushes, 0), kwargs = {})
+    %view_4 : [num_users=1] = call_method[target=view](args = (%eq_4, [1, 1, 1]), kwargs = {})
+    %where_4 : [num_users=2] = call_function[target=torch.where](args = (%view_4, %unsqueeze_4, %cat_4), kwargs = {})
+    %add_5 : [num_users=1] = call_function[target=torch.add](args = (%h_policy_joint_vel_num_pushes, 1), kwargs = {})
+    %reshape_4 : [num_users=1] = call_function[target=torch.reshape](args = (%where_4, (1, -1)), kwargs = {})
+    %clone_4 : [num_users=1] = call_function[target=torch.clone](args = (%reshape_4,), kwargs = {})
+    %last_action : [num_users=1] = placeholder[target=last_action]
+    %h_policy_last_action : [num_users=1] = placeholder[target=h_policy_last_action]
+    %h_policy_last_action_num_pushes : [num_users=2] = placeholder[target=h_policy_last_action_num_pushes]
+    %unsqueeze_5 : [num_users=2] = call_function[target=torch.unsqueeze](args = (%last_action, 1), kwargs = {})
+    %narrow_5 : [num_users=1] = call_function[target=torch.narrow](args = (%h_policy_last_action, 1, 1, 9), kwargs = {})
+    %cat_5 : [num_users=1] = call_function[target=torch.cat](args = ((%narrow_5, %unsqueeze_5),), kwargs = {dim: 1})
+    %eq_5 : [num_users=1] = call_function[target=torch.eq](args = (%h_policy_last_action_num_pushes, 0), kwargs = {})
+    %view_5 : [num_users=1] = call_method[target=view](args = (%eq_5, [1, 1, 1]), kwargs = {})
+    %where_5 : [num_users=2] = call_function[target=torch.where](args = (%view_5, %unsqueeze_5, %cat_5), kwargs = {})
+    %add_6 : [num_users=1] = call_function[target=torch.add](args = (%h_policy_last_action_num_pushes, 1), kwargs = {})
+    %reshape_5 : [num_users=1] = call_function[target=torch.reshape](args = (%where_5, (1, -1)), kwargs = {})
+    %clone_5 : [num_users=1] = call_function[target=torch.clone](args = (%reshape_5,), kwargs = {})
+    %cat_6 : [num_users=1] = call_function[target=torch.cat](args = ([%clone, %clone_1, %clone_2, %clone_3, %clone_4, %clone_5],), kwargs = {dim: -1})
+    %cat_8 : [num_users=1] = call_function[target=torch.cat](args = ([%cat_6],), kwargs = {dim: -1})
+    %_tensor_constant16 : [num_users=1] = get_attr[target=_tensor_constant16]
+    %sub_3 : [num_users=1] = call_function[target=torch.sub](args = (%cat_8, %_tensor_constant16), kwargs = {})
+    %_tensor_constant17 : [num_users=1] = get_attr[target=_tensor_constant17]
+    %div : [num_users=1] = call_function[target=torch.div](args = (%sub_3, %_tensor_constant17), kwargs = {})
+    %_tensor_constant18 : [num_users=1] = get_attr[target=_tensor_constant18]
+    %_tensor_constant19 : [num_users=1] = get_attr[target=_tensor_constant19]
+    %linear : [num_users=1] = call_function[target=torch._C._nn.linear](args = (%div, %_tensor_constant18, %_tensor_constant19), kwargs = {})
+    %elu : [num_users=1] = call_function[target=torch.nn.functional.elu](args = (%linear,), kwargs = {alpha: 1.0, inplace: False})
+    %_tensor_constant20 : [num_users=1] = get_attr[target=_tensor_constant20]
+    %_tensor_constant21 : [num_users=1] = get_attr[target=_tensor_constant21]
+    %linear_1 : [num_users=1] = call_function[target=torch._C._nn.linear](args = (%elu, %_tensor_constant20, %_tensor_constant21), kwargs = {})
+    %elu_1 : [num_users=1] = call_function[target=torch.nn.functional.elu](args = (%linear_1,), kwargs = {alpha: 1.0, inplace: False})
+    %_tensor_constant22 : [num_users=1] = get_attr[target=_tensor_constant22]
+    %_tensor_constant23 : [num_users=1] = get_attr[target=_tensor_constant23]
+    %linear_2 : [num_users=1] = call_function[target=torch._C._nn.linear](args = (%elu_1, %_tensor_constant22, %_tensor_constant23), kwargs = {})
+    %elu_2 : [num_users=1] = call_function[target=torch.nn.functional.elu](args = (%linear_2,), kwargs = {alpha: 1.0, inplace: False})
+    %_tensor_constant24 : [num_users=1] = get_attr[target=_tensor_constant24]
+    %_tensor_constant25 : [num_users=1] = get_attr[target=_tensor_constant25]
+    %linear_3 : [num_users=2] = call_function[target=torch._C._nn.linear](args = (%elu_2, %_tensor_constant24, %_tensor_constant25), kwargs = {})
+    %mul_4 : [num_users=1] = call_function[target=torch.mul](args = (%linear_3, 0.25), kwargs = {})
+    %_tensor_constant26 : [num_users=1] = get_attr[target=_tensor_constant26]
+    %add_7 : [num_users=1] = call_function[target=torch.add](args = (%mul_4, %_tensor_constant26), kwargs = {alpha: 1})
+    %clone_8 : [num_users=1] = call_function[target=torch.clone](args = (%linear_3,), kwargs = {})
+    %clone_9 : [num_users=1] = call_function[target=torch.clone](args = (%add_7,), kwargs = {})
+    %_static_joint_pos_kp_gains : [num_users=1] = get_attr[target=_static_joint_pos_kp_gains]
+    %_static_joint_pos_kd_gains : [num_users=1] = get_attr[target=_static_joint_pos_kd_gains]
+    return (clone_9, where, add, where_1, add_2, where_2, add_3, where_3, add_4, where_4, add_5, clone_8, where_5, add_6, _static_joint_pos_kp_gains, _static_joint_pos_kd_gains)
+[DEBUG]: Graph module inputs: ['robot_root_ang_vel_b', 'h_policy_base_ang_vel', 'h_policy_base_ang_vel_num_pushes', 'robot_root_quat_w', 'h_policy_gravity', 'h_policy_gravity_num_pushes', 'base_velocity', 'h_policy_velocity_command', 'h_policy_velocity_command_num_pushes', 'robot_joint_pos', 'h_policy_joint_pos', 'h_policy_joint_pos_num_pushes', 'robot_joint_vel', 'h_policy_joint_vel', 'h_policy_joint_vel_num_pushes', 'last_action', 'h_policy_last_action', 'h_policy_last_action_num_pushes']
+[DEBUG]: Graph module outputs: ['joint_pos', 'h_policy_base_ang_vel', 'h_policy_base_ang_vel_num_pushes', 'h_policy_gravity', 'h_policy_gravity_num_pushes', 'h_policy_velocity_command', 'h_policy_velocity_command_num_pushes', 'h_policy_joint_pos', 'h_policy_joint_pos_num_pushes', 'h_policy_joint_vel', 'h_policy_joint_vel_num_pushes', 'last_action', 'h_policy_last_action', 'h_policy_last_action_num_pushes', 'joint_pos_kp_gains', 'joint_pos_kd_gains']
+[SECTION]: Discovered 1 nodes
+
+[SECTION]: Compiling Go1Offroad-Locomotion-GO1
+
+[INFO]: [Go1Offroad-Locomotion-GO1] Renaming overlapping ONNX input/output names: ['h_policy_base_ang_vel', 'h_policy_base_ang_vel_num_pushes', 'h_policy_gravity', 'h_policy_gravity_num_pushes', 'h_policy_joint_pos', 'h_policy_joint_pos_num_pushes', 'h_policy_joint_vel', 'h_policy_joint_vel_num_pushes', 'h_policy_last_action', 'h_policy_last_action_num_pushes', 'h_policy_velocity_command', 'h_policy_velocity_command_num_pushes', 'last_action']
+[DEBUG]: changing input name from h_policy_base_ang_vel to h_policy_base_ang_vel_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_base_ang_vel to h_policy_base_ang_vel_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from h_policy_base_ang_vel_num_pushes to h_policy_base_ang_vel_num_pushes_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_base_ang_vel_num_pushes to h_policy_base_ang_vel_num_pushes_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from h_policy_gravity to h_policy_gravity_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_gravity to h_policy_gravity_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from h_policy_gravity_num_pushes to h_policy_gravity_num_pushes_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_gravity_num_pushes to h_policy_gravity_num_pushes_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from h_policy_joint_pos to h_policy_joint_pos_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_joint_pos to h_policy_joint_pos_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from h_policy_joint_pos_num_pushes to h_policy_joint_pos_num_pushes_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_joint_pos_num_pushes to h_policy_joint_pos_num_pushes_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from h_policy_joint_vel to h_policy_joint_vel_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_joint_vel to h_policy_joint_vel_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from h_policy_joint_vel_num_pushes to h_policy_joint_vel_num_pushes_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_joint_vel_num_pushes to h_policy_joint_vel_num_pushes_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from h_policy_last_action to h_policy_last_action_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_last_action to h_policy_last_action_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from h_policy_last_action_num_pushes to h_policy_last_action_num_pushes_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_last_action_num_pushes to h_policy_last_action_num_pushes_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from h_policy_velocity_command to h_policy_velocity_command_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_velocity_command to h_policy_velocity_command_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from h_policy_velocity_command_num_pushes to h_policy_velocity_command_num_pushes_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from h_policy_velocity_command_num_pushes to h_policy_velocity_command_num_pushes_out for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing input name from last_action to last_action_in for model Go1Offroad-Locomotion-GO1
+[DEBUG]: changing output name from last_action to last_action_out for model Go1Offroad-Locomotion-GO1
+[INFO]: Success
+
+[SECTION]: Processing Node Connections Using Traced Output Ports
+
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_base_ang_vel_out  -> Go1Offroad-Locomotion-GO1/h_policy_base_ang_vel_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_base_ang_vel_num_pushes_out  -> Go1Offroad-Locomotion-GO1/h_policy_base_ang_vel_num_pushes_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_gravity_out  -> Go1Offroad-Locomotion-GO1/h_policy_gravity_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_gravity_num_pushes_out  -> Go1Offroad-Locomotion-GO1/h_policy_gravity_num_pushes_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_velocity_command_out  -> Go1Offroad-Locomotion-GO1/h_policy_velocity_command_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_velocity_command_num_pushes_out  -> Go1Offroad-Locomotion-GO1/h_policy_velocity_command_num_pushes_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_joint_pos_out  -> Go1Offroad-Locomotion-GO1/h_policy_joint_pos_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_joint_pos_num_pushes_out  -> Go1Offroad-Locomotion-GO1/h_policy_joint_pos_num_pushes_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_joint_vel_out  -> Go1Offroad-Locomotion-GO1/h_policy_joint_vel_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_joint_vel_num_pushes_out  -> Go1Offroad-Locomotion-GO1/h_policy_joint_vel_num_pushes_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/last_action_out  -> Go1Offroad-Locomotion-GO1/last_action_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_last_action_out  -> Go1Offroad-Locomotion-GO1/h_policy_last_action_in
+[INFO]: Found state feedback connection: Go1Offroad-Locomotion-GO1/h_policy_last_action_num_pushes_out  -> Go1Offroad-Locomotion-GO1/h_policy_last_action_num_pushes_in
+[SECTION]: Discovering graph inputs and outputs
+
+[INFO]: Discovered 5 graph inputs
+[INFO]: Discovered 3 graph outputs
+[SECTION]: Validating connection compatibility
+
+[INFO]: Saving feedback initial values to /workspace/go1_offroad/logs/rsl_rl/go1_offroad/2026-12-16_04-14-06_full/Go1Offroad-Locomotion-GO1/Go1Offroad-Locomotion-GO1_initial_values.safetensors
+[SECTION]: Saving 1 models to /workspace/go1_offroad/logs/rsl_rl/go1_offroad/2026-12-16_04-14-06_full/Go1Offroad-Locomotion-GO1
+
+[INFO]: Saving Go1Offroad-Locomotion-GO1
+[INFO]: Success
+
+[SECTION]: Compiling graph parameters for 1 nodes
+
+[INFO]: Compiling parameters for Go1Offroad-Locomotion-GO1
+[INFO]: Graph visualization saved as: /workspace/go1_offroad/logs/rsl_rl/go1_offroad/2026-12-16_04-14-06_full/Go1Offroad-Locomotion-GO1/Go1Offroad-Locomotion-GO1.png
+[SECTION]: Graph Statistics
+
+[INFO]: - Computation nodes: 1
+[INFO]: - Dangling inputs: 5
+[INFO]: - Dangling outputs: 3
+[INFO]: - Internal connections: 13
+[INFO]: - Total edges: 21
+[SYSTEM]: LEAPP export artifacts saved:
+Export directory: /workspace/go1_offroad/logs/rsl_rl/go1_offroad/2026-12-16_04-14-06_full/Go1Offroad-Locomotion-GO1
+Graph YAML: /workspace/go1_offroad/logs/rsl_rl/go1_offroad/2026-12-16_04-14-06_full/Go1Offroad-Locomotion-GO1/Go1Offroad-Locomotion-GO1.yaml
+Models:
+- Go1Offroad-Locomotion-GO1: /workspace/go1_offroad/logs/rsl_rl/go1_offroad/2026-12-16_04-14-06_full/Go1Offroad-Locomotion-GO1/Go1Offroad-Locomotion-GO1.onnx
+[SECTION]: Validating 1 models
+
+[INFO]: Validating Go1Offroad-Locomotion-GO1...
+[WARNING]: CUDA execution provider not available. Falling back to CPU.
+[INFO]:   [PASS] Go1Offroad-Locomotion-GO1 passed validation (5 examples)
+[SECTION]: Validation Summary
+
+[INFO]:   Passed: 1/1

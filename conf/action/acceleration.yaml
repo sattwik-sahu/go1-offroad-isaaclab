@@ -1,0 +1,12 @@
+# @package _global_
+# The network outputs joint accelerations. Integrated twice, they give C1-continuous targets. docs/c1_actions.md
+task: Go1Offroad-Locomotion-GO1-C1
+env:
+  actions:
+    joint_pos:
+      scale: 30.0                 # [rad/s^2] per unit of network output
+      max_acceleration: 150.0     # [rad/s^2]
+      max_velocity: 12.0          # [rad/s] target velocity
+      spring_frequency_hz: 1.0    # pull towards the standing pose; 0 = pure double integrator
+      damping_ratio: 1.0
+      velocity_target: false      # true: the motor also gets v* (needs the velocity interface on the robot)

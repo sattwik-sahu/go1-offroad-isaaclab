@@ -1,0 +1,14 @@
+# @package _global_
+# Surface properties. Voronoi regions each draw one value per range; neighbours blend over blend_width.
+env:
+  scene:
+    terrain:
+      terrain_generator:
+        ground:
+          cell_size: 2.5                # average size of a region [m]
+          blend_width: 0.3              # width of the transition [m]
+          friction: [0.2, 1.2]          # mud, wet leaves .. dry rubber on concrete
+          rolling: [0.0001, 0.005]      # rolling resistance [m]
+          sink_depth: [0.001, 0.025]    # squishiness: foot sinks this far at 64 N [m]
+          damping_ratio: [0.3, 1.2]     # bounciness: < 1 springs back, >= 1 is dead
+          roughness: [0.0, 1.0]         # share of roughness_std used in a region

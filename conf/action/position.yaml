@@ -1,0 +1,3 @@
+# @package _global_
+# The network outputs joint position targets: default pose + 0.25 x output. The original task.
+task: Go1Offroad-Locomotion-GO1

@@ -1,0 +1,18 @@
+# @package _global_
+# Learning algorithm and networks.
+agent:
+  num_steps_per_env: 24                 # steps each robot contributes per iteration (0.48 s)
+  save_interval: 100                    # checkpoint every N iterations
+  actor: {hidden_dims: [512, 256, 128], bf16: true}
+  critic: {hidden_dims: [512, 256, 128], bf16: true}
+  algorithm:
+    learning_rate: 1.0e-3               # start value; adapted to keep the policy change near desired_kl
+    desired_kl: 0.01
+    num_learning_epochs: 5
+    num_mini_batches: 4
+    entropy_coef: 0.01
+    gamma: 0.99
+    lam: 0.95
+    clip_param: 0.2
+    # Train on every sample and its left-right mirror image. Doubles the update batch (learning ~1 s of a 15 s step).
+    symmetry_cfg: {use_data_augmentation: true}

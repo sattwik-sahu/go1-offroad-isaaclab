@@ -1,0 +1,212 @@
+# Go1 version of NVIDIA's unitree_g1_bringup/config/controller_manager.yaml
+controller_manager:
+  ros__parameters:
+    update_rate: 200  # Hz, as in the G1 file. Leaves 5 ms per loop for the policy
+    enforce_command_limits: false  # as in the G1 file
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    imu_sensor_broadcaster:
+      type: imu_sensor_broadcaster/IMUSensorBroadcaster
+    stand_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    # Your manual controllers from params.low.yaml. `stand` expects them to exist
+    position_controller:
+      type: position_controllers/JointGroupPositionController
+    velocity_controller:
+      type: velocity_controllers/JointGroupVelocityController
+    effort_controller:
+      type: effort_controllers/JointGroupEffortController
+    kp_controller:
+      type: forward_command_controller/ForwardCommandController
+    kd_controller:
+      type: forward_command_controller/ForwardCommandController
+    disable_controller:
+      type: isaac_ros_deploy_ros2_control/DisableController
+    freeze_controller:
+      type: isaac_ros_deploy_ros2_control/FreezeController
+    inference_controller:
+      type: isaac_ros_deploy_ros2_control/InferenceController
+    safety_controller:
+      type: isaac_ros_deploy_ros2_control/SafetyController
+
+imu_sensor_broadcaster:
+  ros__parameters:
+    sensor_name: imu
+    frame_id: imu_link
+
+# Stands the robot up before the policy starts
+stand_controller:
+  ros__parameters:
+    joints:
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    allow_partial_joints_goal: false
+
+position_controller:
+  ros__parameters:
+    joints:
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+
+velocity_controller:
+  ros__parameters:
+    joints:
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+
+effort_controller:
+  ros__parameters:
+    joints:
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+
+kp_controller:
+  ros__parameters:
+    joints:
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+    interface_name: kp
+
+kd_controller:
+  ros__parameters:
+    joints:
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+    interface_name: kd
+
+# Legs go completely limp
+disable_controller:
+  ros__parameters:
+    joints:
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+
+# Holds the current pose
+freeze_controller:
+  ros__parameters:
+    kp:
+      ".*": 25.0
+    kd:
+      ".*": 0.5
+    joints:
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint
+
+# config_path, topics and command prefix/suffix are filled in by the launch file
+inference_controller:
+  ros__parameters:
+    config_path: ""
+    decimation: 4  # 200 Hz / 4 = 50 Hz, the rate the policy was trained at
+
+safety_controller:
+  ros__parameters:
+    blend_strategy: "interpolate"
+    # Gains used until the policy sends its own: same values as in training
+    kp:
+      ".*": 25.0
+    kd:
+      ".*": 0.5
+    blend_ratio: 0.0  # 0.0 = policy off, 1.0 = policy fully on
+    max_blend_ratio_speed: 1.0
+    out_of_domain_detection:
+      velocity_threshold:
+        mean_velocity: 10.0  # rad/s, G1 values
+        max_velocity: 35.0
+      emergency_controller: "freeze_controller"
+      switch_timeout: 2.0
+    joints:
+      - FR_hip_joint
+      - FR_thigh_joint
+      - FR_calf_joint
+      - FL_hip_joint
+      - FL_thigh_joint
+      - FL_calf_joint
+      - RR_hip_joint
+      - RR_thigh_joint
+      - RR_calf_joint
+      - RL_hip_joint
+      - RL_thigh_joint
+      - RL_calf_joint

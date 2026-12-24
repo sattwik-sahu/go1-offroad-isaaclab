@@ -1,0 +1,11 @@
+# One clip ends at 10%, 20%, ... 100% of training, plus one right at the start.
+# With `every` set, a clip ends every that many iterations instead, and `clips` is ignored.
+enabled: true
+clips: 10
+every: null
+at_start: true
+length_s: 8.0
+num_envs: 16                            # these robots stay on one patch and are the only ones drawn
+patch: [9, 10]                          # row (9 = hardest) and column: steep, with every ground type
+size: [1280, 720]
+eye: [4.8, 4.0, 4.8]                    # camera position relative to the patch centre [m]

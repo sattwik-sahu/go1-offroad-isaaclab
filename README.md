@@ -1,143 +1,174 @@
-# go1_offroad
+# go1-offroad-isaaclab
 
-An installable downstream Isaac Lab task package with a standard uv `src` layout.
+**Training a Unitree Go1 to walk off-road in Isaac Lab.**
 
-The registered tasks are:
-- `Go1Offroad-Locomotion-GO1`
+This project trains a blind locomotion policy for the Unitree Go1 that performs velocity tracking over uneven
+terrain: hills, dips, small bumps, changing slopes, ditches, and ground whose friction, softness, rolling resistance and
+bounciness vary from place to place. The policy uses only sensors available on the real robot (joint encoders and an
+IMU), is trained with PPO in Isaac Lab 3.0.0 on the Newton physics backend, and can be exported as a LEAPP bundle for
+deployment through NVIDIA Isaac ROS Deploy.
 
-## Implement the Task
+> **New here?** Read the [beginner guide](https://github.com/sattwik-sahu/go1-offroad-isaaclab/wiki/Beginner-Guide) on
+> the wiki, then follow [Training Go1 Offroad](https://github.com/sattwik-sahu/go1-offroad-isaaclab/wiki/Training-Go1-Offroad).
 
-This project contains task scaffolding. Before running or training, replace `MISSING` configuration values and
-implement functions that raise `NotImplementedError`. Define the scene and robot assets, physics and timing,
-action and observation spaces, rewards, termination conditions, and reset behavior. Manager-based task terms live
-in the family's `mdp` package. Define assets in the scene configuration; direct environments inherit scene creation
-from the framework. If AMP is selected, implement reference-motion collection as well. Direct AMP tasks must also
-update observation history and supply `self.extras["amp_obs"]` on every step.
+## Highlights
 
-Registrations and agent configurations are provided so you can build on the same structure as the runnable example.
+- **One continuous off-road landscape** built from layered 2D noise (8 m hills, 4 m dips, 2 m undulations and 0.5 m
+  bumps), rendered as a height field. There are no seams between difficulty levels.
+- **Regional ground properties** on a blended Voronoi map: friction, rolling resistance, squishiness (sink depth) and
+  bounciness (damping ratio) change across the terrain and are written into the Newton contact model under each foot.
+- **A difficulty curriculum**: 10 terrain rows, from gentle 2° slopes with no bumps to 30° slopes with 25 mm bumps and
+  optional ditches. Robots move up or down rows based on how well they track their velocity commands.
+- **Sim-to-real randomization**: payload on the back, trunk mass and centre of mass, leg masses, motor gains, joint
+  friction and armature, sensor-to-motor delay (0-20 ms) and pushes. The actor only sees noisy, real-sensor inputs; a
+  privileged critic sees the simulator's hidden state during training.
+- **Navigation-like velocity commands**: changing forward/sideways/turning targets, gradual ramps, small wobble
+  corrections, backward commands and standing commands.
+- **Complete workflow**: Docker-based training with W&B logging, video recording, evaluation on unseen terrain,
+  LEAPP export, deployment configuration for the robot, and ROS 2 bag analysis tools.
+- **Configurable from YAML**: every terrain, ground, reward, randomization, command, PPO and logging setting lives in
+  `conf/` and can be overridden on the command line.
 
-## Installation
+## Quick start
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then create the project environment. The default
-environment uses the Newton backend and does not install Isaac Sim:
-
-```bash
-uv sync
-```
-
-The project forwards every optional extra declared by the Isaac Lab package used to create it, including physics,
-rendering, visualizer, RL, teleoperation, and development features. Inspect `pyproject.toml` for the complete list and
-pass each required extra to `uv run`:
-
-```bash
-# Standalone OV PhysX
-uv run --extra ovphysx isaaclab random_agent --task <TASK_NAME> physics=ovphysx
-
-# Isaac Sim with PhysX and RTX rendering
-uv run --extra isaacsim isaaclab random_agent --task <TASK_NAME> physics=isaacsim_physx
-
-# Isaac Sim with the Rerun visualizer
-uv run --extra isaacsim --extra rerun isaaclab random_agent --task <TASK_NAME> --viz rerun
-```
-
-The `all` extra forwards Isaac Lab's `all` selection. The `ov` extra installs both the `ovphysx` and `ovrtx` runtimes;
-you can also select either independently. Commit `pyproject.toml` and `uv.lock` so collaborators use the same
-environment.
-
-## Run the tasks
-
-Replace the placeholders below with a task listed above and a selected RL library.
+Requires Linux with an NVIDIA GPU (RTX 20-series or newer; about 18 GB VRAM for the full 40,960-robot run), Docker with
+the compose and buildx plugins, the NVIDIA Container Toolkit, and roughly 45 GB of free disk space.
 
 ```bash
-# List this project's environments and their available presets
-uv run isaaclab list_envs --show_presets
+git lfs install
+git clone https://github.com/sattwik-sahu/go1-offroad-isaaclab.git
+cd go1-offroad-isaaclab
 
-# Exercise an environment without a trained policy
-uv run isaaclab zero_agent --task <TASK_NAME> --num_envs 16
-uv run isaaclab random_agent --task <TASK_NAME> --num_envs 16
-
-# Train and play
-uv run isaaclab train --rl_library <RL_LIBRARY> --task <TASK_NAME>
-uv run isaaclab play --rl_library <RL_LIBRARY> --task <TASK_NAME> --checkpoint latest
-
-# Distributed training
-uv run isaaclab train_multigpu --rl_library <RL_LIBRARY> --task <TASK_NAME> --num_gpus 2
-
-# Benchmark startup, runtime, training, or play
-uv run isaaclab benchmark runtime --task <TASK_NAME> --num_envs 16 --num_steps 1000
-uv run isaaclab benchmark training --rl_library <RL_LIBRARY> --task <TASK_NAME> --max_iterations 10
+docker/run.sh build      # build the image once (~34 GB base image)
+docker/run.sh smoke      # quick end-to-end check (a few minutes)
+docker/run.sh train      # full training run, detached; logs to W&B
+docker/run.sh logs       # follow training (Ctrl+C stops following, not training)
+docker/run.sh play       # measure and film the newest policy on unseen terrain
+docker/run.sh export     # export the newest policy as a LEAPP bundle
 ```
 
-Use `physics=<PRESET>` to select one of the presets shown by `isaaclab list_envs`.
-
-## Project structure
-
-Task families live in `src/go1_offroad/tasks`. Within a manager-based family, task-wide MDP terms live in `mdp`, while
-robot-specific scenes, registrations, and agent configurations live in `config/go1`. Add another robot by
-creating a sibling of `config/go1`; add another task by creating a sibling task-family directory.
-
-## Project assets
-
-Keep project-owned USD files and related data under `src/go1_offroad/assets/data`. The asset module exposes a
-stable path that works from an editable checkout and an installed wheel:
-
-```python
-from go1_offroad.assets import GO1_OFFROAD_ASSETS_DIR
-
-robot_usd_path = GO1_OFFROAD_ASSETS_DIR / "robots" / "my_robot.usd"
-```
-
-Keep asset configuration in the `go1_offroad.assets` package and pass `str(robot_usd_path)` to configuration fields that
-expect a string. USD files are configured for Git LFS by the project's `.gitattributes`; install Git LFS before adding
-large binary assets.
-
-## Development
-
-Run the registration test and code-quality checks through the project environment:
+Add your W&B key to `docker/.env` if `wandb login` has not been run on this machine:
 
 ```bash
-uv run pytest
+echo 'WANDB_API_KEY=...' > docker/.env
+# No internet? Also set:
+# echo 'WANDB_MODE=offline' >> docker/.env
+```
+
+For a smaller GPU, pass a lower robot count, for example:
+
+```bash
+docker/run.sh smoke
+docker/run.sh train env.scene.num_envs=4096
+```
+
+You can also train without Docker using only `uv` (no Isaac Sim required):
+
+```bash
+uv sync --python 3.12 --extra wandb --extra video --extra leapp
+uv run python scripts/train.py experiment=smoke
+uv run python scripts/train.py
+```
+
+See [Train Without Docker (uv)](https://github.com/sattwik-sahu/go1-offroad-isaaclab/wiki/Train-Without-Docker) for the
+full uv workflow. The plain `isaaclab train --rl_library rsl_rl --task Go1Offroad-Locomotion-GO1` command also works,
+but it ignores `conf/` and requires a matching contact buffer. See [docs/GUIDE.md](docs/GUIDE.md) for the project's
+internal notes and traps.
+
+## What is in the environment
+
+| Part | Description |
+|---|---|
+| Task | `Go1Offroad-Locomotion-GO1` |
+| Robot | Unitree Go1, 12 joints, position targets, `kp = 25`, `kd = 0.5`, 50 Hz policy, 200 Hz physics |
+| Terrain | 10 rows × 16 columns of 8 m patches on one continuous height map; slopes 2° to 30°; roughness 0 to 25 mm |
+| Ground | Per-region friction 0.2-1.2, rolling resistance 0.1-5 mm, sink depth 1-25 mm, damping ratio 0.3-1.2 |
+| Actor input | 45 values × 10-step history (angular velocity, gravity, command, joint positions/velocities, last action) |
+| Critic input | Noise-free state plus body velocity, height scan, foot forces, ground properties and randomized dynamics |
+| Rewards | Unitree Go2 velocity-tracking weights, adapted for off-road ground |
+| Training | RSL-RL PPO, 40,960 robots, 8 mini-batches, 4,100 iterations in the `full` preset |
+
+### Results (simulation)
+
+On unseen harder terrain, the 2,950-iteration policy from the full run had **0.2 % falls**, a **1.7 % fall rate on the
+hardest difficulty row** and **0.107 m/s velocity tracking error**. With a payload and delay randomization, iteration
+3800 is the recommended checkpoint. Two exported policies are included under `deploy/policies/`:
+
+- `bare_2950` — best without a payload
+- `payload_3800` — recommended with a computing payload and motor delay
+
+See [docs/results.md](docs/results.md) for full tables and evaluation details.
+
+## Documentation
+
+| Where | What |
+|---|---|
+| [Wiki home](https://github.com/sattwik-sahu/go1-offroad-isaaclab/wiki) | Step-by-step guides: beginner guide, training, uv-only setup, configuration reference, observation space, terrain and ground, other robots, rewards, evaluation/deployment, troubleshooting |
+| [docs/GUIDE.md](docs/GUIDE.md) | Project decisions, file map, known traps and status |
+| [docs/terrain_and_ground.md](docs/terrain_and_ground.md) | How the landscape and ground properties work |
+| [docs/observations_and_rewards.md](docs/observations_and_rewards.md) | Sensors, actions and reward terms |
+| [docs/training_and_config.md](docs/training_and_config.md) | Commands, configuration groups, W&B curves and GPU sizing |
+| [docs/robot.md](docs/robot.md) | Robot model, motors and randomization ranges |
+| [docs/results.md](docs/results.md) | Evaluation numbers |
+| [docs/export.md](docs/export.md) | LEAPP export and checks |
+| [docs/deploy_jetson.md](docs/deploy_jetson.md) | Running a policy on the robot with NVIDIA Isaac ROS Deploy |
+| [docs/train_on_another_machine.md](docs/train_on_another_machine.md) | Moving training to another computer |
+| [scripts/rosbag_analysis/README.md](scripts/rosbag_analysis/README.md) | Evaluating ROS 2 recordings from the real robot |
+
+## Repository layout
+
+```text
+conf/                  YAML settings: terrain, ground, rewards, commands, randomization, PPO, logging, video, experiments
+scripts/               train.py, play.py, export_policy.py, rosbag_analysis/
+src/go1_offroad/
+  assets/              Go1 configuration and USD files
+  terrains/            Continuous landscape generator, ground property map, video coloring
+  tasks/locomotion/    Task registration, manager-based environment, actors, rewards, events, ground contact
+  learning/            bfloat16 network, symmetry augmentation, config loading, W&B resume, profiling
+deploy/                Exported policies, NVIDIA Isaac ROS Deploy config, robot launch files
+docker/                Training Dockerfile, compose file and run.sh launcher
+assets_src/            Original URDF and meshes used to build the USD assets
+docs/                  Detailed project notes
+tests/                 Unit and simulation tests
+tools/                 Asset conversion and URDF helpers
+```
+
+## Configuration in one minute
+
+Everything is overridable on the command line. Examples:
+
+```bash
+# Easy baseline: firm, grippy ground everywhere
+docker/run.sh train ground=uniform
+
+# Make the terrain gentler
+docker/run.sh train env.scene.terrain.terrain_generator.slope_deg=[2.0,15.0]
+
+# Turn ditches on
+docker/run.sh train env.scene.terrain.terrain_generator.ditches_per_patch=2.0
+
+# Change a reward weight
+docker/run.sh train env.rewards.action_rate.weight=-0.15
+
+# Shorter check run with its own name
+docker/run.sh smoke agent.run_name=my_first_test
+```
+
+See [conf/config.yaml](conf/config.yaml) for all groups and the wiki for detailed guides.
+
+## Development and tests
+
+```bash
+docker/run.sh test                 # run tests inside the training image
+uv sync && uv run pytest           # without Docker
 uv run pre-commit run --all-files
 ```
 
-The test helpers under `source/isaaclab_tasks/test` in the Isaac Lab repository are not part of the installed
-`isaaclab_tasks` package. Keep test fixtures in this project and use public Isaac Lab APIs. If you copy
-`env_test_utils.py`, it becomes vendored code whose upstream changes you must track.
+Code comments and docs use absolute imports (`go1_offroad...`). Large USD and checkpoint files use Git LFS, so run
+`git lfs install` before cloning or pushing.
 
-To configure VS Code or Cursor, run the `setup_python_env` task or invoke its command directly:
+## License
 
-```bash
-uv run isaaclab --editor
-```
-
-The setup command selects the active interpreter and writes a git-ignored `pyrightconfig.json`. The resulting
-configuration inherits the project's checked-in Pyright settings and adds the Isaac Sim extensions, project `src` root,
-and any Isaac Lab packages discovered in the active Python environment. This supports both Pylance in VS Code and
-basedpyright in Cursor.
-
-In VS Code, use Pylance and select the interpreter that ran the setup command. In Cursor, install the
-[basedpyright extension](https://marketplace.visualstudio.com/items?itemName=detachhead.basedpyright) instead of
-Pylance, select the same interpreter, and reload the window. Both language servers read `pyrightconfig.json`.
-
-When using the `isaacsim` extra, include it while generating the editor configuration so the command can discover the
-Isaac Sim installation:
-
-```bash
-uv run --extra isaacsim isaaclab --editor
-```
-
-For an Isaac Sim binaries installation that is not available in the project environment, provide its path explicitly:
-
-```bash
-# Linux
-uv run isaaclab --editor --isaac_path <isaac-sim-path>
-
-# Windows
-uv run isaaclab --editor --isaac_path <isaac-sim-path>
-```
-
-## Troubleshooting
-
-If Pylance or basedpyright cannot resolve modules, confirm that the selected interpreter matches the one used to run the
-setup command, then reload the editor window. To add a missing extension or reduce indexing memory, edit the `extraPaths`
-array in the root `pyrightconfig.json`; remove simulator extension directories that the project does not use.
+BSD-3-Clause for this project; see [LICENSE](LICENSE). Reward code adapted from Unitree's
+[unitree_rl_lab](https://github.com/unitreerobotics/unitree_rl_lab) is under Apache-2.0, and the Go1 description and
+meshes come from Unitree's `go1_description` (see `assets_src/robots/go1/LICENSE_unitree_ros`).

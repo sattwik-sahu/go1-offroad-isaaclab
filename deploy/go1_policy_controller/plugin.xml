@@ -1,0 +1,7 @@
+<library path="go1_policy_controller">
+  <class name="go1_policy_controller/PolicyController"
+         type="go1_policy_controller::PolicyController"
+         base_class_type="controller_interface::ControllerInterface">
+    <description>Runs any LEAPP policy bundle. deploy.yaml next to it connects its inputs and outputs.</description>
+  </class>
+</library>

@@ -1,0 +1,216 @@
+models:
+  Go1Offroad-Locomotion-GO1:
+    inputs:
+    - name: robot_root_ang_vel_b
+      dtype: float32
+      shape: [1, 3]
+      type: tensor
+      kind: state/body/angular_velocity
+      element_names: [[x, y, z]]
+      isaaclab_connection: state:robot:root_ang_vel_b
+    - name: h_policy_base_ang_vel_in
+      dtype: float32
+      shape: [1, 10, 3]
+      type: tensor
+    - name: h_policy_base_ang_vel_num_pushes_in
+      dtype: float32
+      shape: [1]
+      type: tensor
+    - name: robot_root_quat_w
+      dtype: float32
+      shape: [1, 4]
+      type: tensor
+      kind: state/body/rotation
+      element_names: [[qx, qy, qz, qw]]
+      isaaclab_connection: state:robot:root_quat_w
+    - name: h_policy_gravity_in
+      dtype: float32
+      shape: [1, 10, 3]
+      type: tensor
+    - name: h_policy_gravity_num_pushes_in
+      dtype: float32
+      shape: [1]
+      type: tensor
+    - name: base_velocity
+      dtype: float32
+      shape: [1, 3]
+      type: tensor
+      kind: command/body/velocity
+      element_names: [[lin_vel_x, lin_vel_y, ang_vel_z]]
+      isaaclab_connection: command:base_velocity
+    - name: h_policy_velocity_command_in
+      dtype: float32
+      shape: [1, 10, 3]
+      type: tensor
+    - name: h_policy_velocity_command_num_pushes_in
+      dtype: float32
+      shape: [1]
+      type: tensor
+    - name: robot_joint_pos
+      dtype: float32
+      shape: [1, 12]
+      type: tensor
+      kind: state/joint/position
+      element_names: [[FL_hip_joint, FL_thigh_joint, FL_calf_joint, FR_hip_joint,
+          FR_thigh_joint, FR_calf_joint, RL_hip_joint, RL_thigh_joint, RL_calf_joint,
+          RR_hip_joint, RR_thigh_joint, RR_calf_joint]]
+      isaaclab_connection: state:robot:joint_pos
+    - name: h_policy_joint_pos_in
+      dtype: float32
+      shape: [1, 10, 12]
+      type: tensor
+    - name: h_policy_joint_pos_num_pushes_in
+      dtype: float32
+      shape: [1]
+      type: tensor
+    - name: robot_joint_vel
+      dtype: float32
+      shape: [1, 12]
+      type: tensor
+      kind: state/joint/velocity
+      element_names: [[FL_hip_joint, FL_thigh_joint, FL_calf_joint, FR_hip_joint,
+          FR_thigh_joint, FR_calf_joint, RL_hip_joint, RL_thigh_joint, RL_calf_joint,
+          RR_hip_joint, RR_thigh_joint, RR_calf_joint]]
+      isaaclab_connection: state:robot:joint_vel
+    - name: h_policy_joint_vel_in
+      dtype: float32
+      shape: [1, 10, 12]
+      type: tensor
+    - name: h_policy_joint_vel_num_pushes_in
+      dtype: float32
+      shape: [1]
+      type: tensor
+    - name: last_action_in
+      dtype: float32
+      shape: [1, 12]
+      type: tensor
+    - name: h_policy_last_action_in
+      dtype: float32
+      shape: [1, 10, 12]
+      type: tensor
+    - name: h_policy_last_action_num_pushes_in
+      dtype: float32
+      shape: [1]
+      type: tensor
+    outputs:
+    - name: joint_pos
+      dtype: float32
+      shape: [1, 12]
+      type: tensor
+      kind: target/joint/position
+      element_names: [[FR_hip_joint, FR_thigh_joint, FR_calf_joint, FL_hip_joint,
+          FL_thigh_joint, FL_calf_joint, RR_hip_joint, RR_thigh_joint, RR_calf_joint,
+          RL_hip_joint, RL_thigh_joint, RL_calf_joint]]
+      isaaclab_connection: write:robot:set_joint_position_target_index
+    - name: h_policy_base_ang_vel_out
+      dtype: float32
+      shape: [1, 10, 3]
+      type: tensor
+    - name: h_policy_base_ang_vel_num_pushes_out
+      dtype: float32
+      shape: [1]
+      type: tensor
+    - name: h_policy_gravity_out
+      dtype: float32
+      shape: [1, 10, 3]
+      type: tensor
+    - name: h_policy_gravity_num_pushes_out
+      dtype: float32
+      shape: [1]
+      type: tensor
+    - name: h_policy_velocity_command_out
+      dtype: float32
+      shape: [1, 10, 3]
+      type: tensor
+    - name: h_policy_velocity_command_num_pushes_out
+      dtype: float32
+      shape: [1]
+      type: tensor
+    - name: h_policy_joint_pos_out
+      dtype: float32
+      shape: [1, 10, 12]
+      type: tensor
+    - name: h_policy_joint_pos_num_pushes_out
+      dtype: float32
+      shape: [1]
+      type: tensor
+    - name: h_policy_joint_vel_out
+      dtype: float32
+      shape: [1, 10, 12]
+      type: tensor
+    - name: h_policy_joint_vel_num_pushes_out
+      dtype: float32
+      shape: [1]
+      type: tensor
+    - name: last_action_out
+      dtype: float32
+      shape: [1, 12]
+      type: tensor
+    - name: h_policy_last_action_out
+      dtype: float32
+      shape: [1, 10, 12]
+      type: tensor
+    - name: h_policy_last_action_num_pushes_out
+      dtype: float32
+      shape: [1]
+      type: tensor
+    - name: joint_pos_kp_gains
+      dtype: float32
+      shape: [1, 12]
+      type: tensor
+      kind: kp
+      element_names: [[FR_hip_joint, FR_thigh_joint, FR_calf_joint, FL_hip_joint,
+          FL_thigh_joint, FL_calf_joint, RR_hip_joint, RR_thigh_joint, RR_calf_joint,
+          RL_hip_joint, RL_thigh_joint, RL_calf_joint]]
+      isaaclab_connection: write:robot:write_joint_stiffness_to_sim_index
+    - name: joint_pos_kd_gains
+      dtype: float32
+      shape: [1, 12]
+      type: tensor
+      kind: kd
+      element_names: [[FR_hip_joint, FR_thigh_joint, FR_calf_joint, FL_hip_joint,
+          FL_thigh_joint, FL_calf_joint, RR_hip_joint, RR_thigh_joint, RR_calf_joint,
+          RL_hip_joint, RL_thigh_joint, RL_calf_joint]]
+      isaaclab_connection: write:robot:write_joint_damping_to_sim_index
+    parameters:
+      model_path: Go1Offroad-Locomotion-GO1.onnx
+      md5sum: 34387bf59bea9856b87d6c84f7d59f7d
+      sha256sum: f3f2f578372d2cb1555ac5de70b515bbf401968ec8a586c7fae405075199b2aa
+      backend: onnx
+      warp_segments: 0
+      opset_version: 20
+
+pipeline:
+  configs:
+    frequency: 50.0
+  data_flow: {}
+  feedback_flow:
+    Go1Offroad-Locomotion-GO1/h_policy_base_ang_vel_num_pushes_out: [Go1Offroad-Locomotion-GO1/h_policy_base_ang_vel_num_pushes_in]
+    Go1Offroad-Locomotion-GO1/h_policy_base_ang_vel_out: [Go1Offroad-Locomotion-GO1/h_policy_base_ang_vel_in]
+    Go1Offroad-Locomotion-GO1/h_policy_gravity_num_pushes_out: [Go1Offroad-Locomotion-GO1/h_policy_gravity_num_pushes_in]
+    Go1Offroad-Locomotion-GO1/h_policy_gravity_out: [Go1Offroad-Locomotion-GO1/h_policy_gravity_in]
+    Go1Offroad-Locomotion-GO1/h_policy_joint_pos_num_pushes_out: [Go1Offroad-Locomotion-GO1/h_policy_joint_pos_num_pushes_in]
+    Go1Offroad-Locomotion-GO1/h_policy_joint_pos_out: [Go1Offroad-Locomotion-GO1/h_policy_joint_pos_in]
+    Go1Offroad-Locomotion-GO1/h_policy_joint_vel_num_pushes_out: [Go1Offroad-Locomotion-GO1/h_policy_joint_vel_num_pushes_in]
+    Go1Offroad-Locomotion-GO1/h_policy_joint_vel_out: [Go1Offroad-Locomotion-GO1/h_policy_joint_vel_in]
+    Go1Offroad-Locomotion-GO1/h_policy_last_action_num_pushes_out: [Go1Offroad-Locomotion-GO1/h_policy_last_action_num_pushes_in]
+    Go1Offroad-Locomotion-GO1/h_policy_last_action_out: [Go1Offroad-Locomotion-GO1/h_policy_last_action_in]
+    Go1Offroad-Locomotion-GO1/h_policy_velocity_command_num_pushes_out: [Go1Offroad-Locomotion-GO1/h_policy_velocity_command_num_pushes_in]
+    Go1Offroad-Locomotion-GO1/h_policy_velocity_command_out: [Go1Offroad-Locomotion-GO1/h_policy_velocity_command_in]
+    Go1Offroad-Locomotion-GO1/last_action_out: [Go1Offroad-Locomotion-GO1/last_action_in]
+  initial_values: Go1Offroad-Locomotion-GO1_initial_values.safetensors
+  inputs:
+    Go1Offroad-Locomotion-GO1: [robot_root_ang_vel_b, robot_root_quat_w, base_velocity,
+      robot_joint_pos, robot_joint_vel]
+  outputs:
+    Go1Offroad-Locomotion-GO1: [joint_pos, joint_pos_kp_gains, joint_pos_kd_gains]
+
+system information:
+  cuda version: '13.0'
+  leapp config version: '1.3'
+  leapp version: 0.7.2
+  os: Ubuntu 24.04
+  python version: 3.12.14
+  torch version: 2.11.0+cu130
+  warp version: 1.17.0
+

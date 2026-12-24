@@ -1,0 +1,33 @@
+inputs:
+  depth:
+    topic: /camera/depth
+    image: {resize: [2, 3]}
+    max: 2000                 # millimetres
+    scale: 0.001              # to metres
+    timeout: 0.5
+    on_timeout: damp
+  body_height:
+    topic: height
+    type: geometry_msgs/msg/PoseStamped
+    fields: [pose.position.z]
+    default: 0.3
+    timeout: 0.5
+  feet:
+    interfaces: [FL_foot/force.z, FR_foot/force.z, RL_foot/force.z, RR_foot/force.z]
+outputs:
+  torque: {limit: 15}
+  feet_sum: {topic: feet_sum}
+gains: {kd: 0.2}
+joint_names:
+  FL_hip: FL_hip_joint
+  FL_thigh: FL_thigh_joint
+  FL_calf: FL_calf_joint
+  FR_hip: FR_hip_joint
+  FR_thigh: FR_thigh_joint
+  FR_calf: FR_calf_joint
+  RL_hip: RL_hip_joint
+  RL_thigh: RL_thigh_joint
+  RL_calf: RL_calf_joint
+  RR_hip: RR_hip_joint
+  RR_thigh: RR_thigh_joint
+  RR_calf: RR_calf_joint

@@ -1,0 +1,21 @@
+# @package _global_
+# Weights from Unitree's official Go2 velocity task (unitree_rl_lab). Positive = wanted, negative = penalty.
+# Only flat_orientation differs: Unitree uses -2.5, which punishes a robot for standing parallel to a slope.
+env:
+  rewards:
+    track_lin_vel_xy: {weight: 1.5}
+    track_ang_vel_z: {weight: 0.75}
+    base_lin_vel_z: {weight: -2.0}
+    base_ang_vel_xy: {weight: -0.05}
+    flat_orientation: {weight: -0.5}
+    joint_vel: {weight: -0.001}
+    joint_acc: {weight: -2.5e-7}
+    joint_torques: {weight: -2.0e-4}
+    joint_pos_limits: {weight: -10.0}
+    joint_pos: {weight: -0.7}
+    action_rate: {weight: -0.1}
+    energy: {weight: -2.0e-5}
+    feet_air_time: {weight: 0.1}
+    air_time_variance: {weight: -1.0}
+    feet_slide: {weight: -0.1}
+    undesired_contacts: {weight: -1.0}

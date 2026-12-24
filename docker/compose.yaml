@@ -1,0 +1,28 @@
+# One service, used by docker/run.sh. The whole project is bind-mounted, so logs/, videos, checkpoints and
+# exports are written straight to the host. Deleting the container never deletes results.
+services:
+  train:
+    image: ${GO1_IMAGE:-go1-offroad:latest}
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ${GO1_BASE_IMAGE:-nvcr.io/nvidia/isaac-lab:3.0.0}
+    user: "${GO1_UID:-1000}:${GO1_GID:-1000}"
+    working_dir: /workspace/go1_offroad
+    init: true
+    shm_size: 8gb
+    gpus: all
+    environment:
+      WANDB_API_KEY: ${WANDB_API_KEY:-}
+      WANDB_MODE: ${WANDB_MODE:-online}
+      WANDB_DIR: /workspace/go1_offroad/logs
+      WANDB_CACHE_DIR: /cache/wandb
+      WARP_CACHE_PATH: /cache/warp
+      XDG_CACHE_HOME: /cache/xdg
+      PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True   # less fragmentation, so large runs fit
+      ACCEPT_EULA: "Y"
+      OMNI_KIT_ACCEPT_EULA: "Y"
+      PRIVACY_CONSENT: "N"
+    volumes:
+      - ..:/workspace/go1_offroad
+      - ../.docker-cache:/cache

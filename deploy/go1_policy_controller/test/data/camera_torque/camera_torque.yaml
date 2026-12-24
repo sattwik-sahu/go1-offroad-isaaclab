@@ -1,0 +1,25 @@
+models:
+  actor:
+    inputs:
+    - {name: latent_in, dtype: float32, shape: [1, 1]}
+    - {name: body_height, dtype: float32, shape: [1, 1]}
+    - {name: joint_vel, dtype: float32, shape: [1, 12], kind: state/joint/velocity, element_names: [[FL_hip, FL_thigh, FL_calf, FR_hip, FR_thigh, FR_calf, RL_hip, RL_thigh, RL_calf, RR_hip, RR_thigh, RR_calf]]}
+    - {name: feet, dtype: float32, shape: [1, 4]}
+    - {name: steps_in, dtype: int64, shape: [1]}
+    outputs:
+    - {name: torque, dtype: float32, shape: [1, 12], kind: target/joint/effort, element_names: [[FL_hip, FL_thigh, FL_calf, FR_hip, FR_thigh, FR_calf, RL_hip, RL_thigh, RL_calf, RR_hip, RR_thigh, RR_calf]]}
+    - {name: feet_sum, dtype: float32, shape: [1, 1]}
+    - {name: steps_out, dtype: int64, shape: [1]}
+    parameters: {model_path: actor.onnx, backend: onnx}
+  encoder:
+    inputs:
+    - {name: depth, dtype: float32, shape: [1, 1, 2, 3], kind: state/camera/depth}
+    outputs:
+    - {name: latent, dtype: float32, shape: [1, 1]}
+    parameters: {model_path: encoder.onnx, backend: onnx}
+pipeline:
+  configs: {frequency: 100.0}
+  data_flow: {encoder/latent: [actor/latent_in]}
+  feedback_flow: {actor/steps_out: [actor/steps_in]}
+  inputs: {encoder: [depth], actor: [body_height, joint_vel, feet]}
+  outputs: {actor: [torque, feet_sum]}
